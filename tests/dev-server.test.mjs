@@ -102,6 +102,22 @@ test('本地开发服务同时提供静态面板与同源官方代理', async t 
     assert.equal(signinCall.init.method, 'POST');
     assert.deepEqual(JSON.parse(new TextDecoder().decode(signinCall.init.body)), { email: 'a@b.c', password: 'pw' });
 
+    const target = 'https://game.example/api/game/time';
+    const customProxy = await fetch(base + '/api/game-proxy?' + new URLSearchParams({ target }), {
+        headers: { 'X-Token': 'CUSTOM' },
+    });
+    assert.equal(customProxy.status, 200);
+    assert.deepEqual(await customProxy.json(), { time: 777 });
+    assert.equal(customProxy.headers.get('x-token'), 'NEXT_TOKEN');
+    const customCall = upstreamCalls.at(-1);
+    assert.equal(customCall.url, target);
+    assert.equal(customCall.init.headers.get('x-token'), 'CUSTOM');
+
+    const localTarget = 'http://127.0.0.1:21025/api/auth/me';
+    const localProxy = await fetch(base + '/api/game-proxy?' + new URLSearchParams({ target: localTarget }));
+    assert.equal(localProxy.status, 200);
+    assert.equal(upstreamCalls.at(-1).url, localTarget);
+
     const crossSite = await rawRequest(base, '/api/official/game/time', {
         headers: { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' },
     });

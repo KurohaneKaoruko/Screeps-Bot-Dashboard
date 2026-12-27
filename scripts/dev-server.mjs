@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildAll } from './build.mjs';
 import { handleOfficialProxy } from '../shared/official-proxy.js';
+import { handleGameProxy } from '../shared/game-proxy.js';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distRoot = path.join(projectRoot, 'dist');
@@ -107,9 +108,10 @@ export function createDevServer({ root = distRoot, upstreamFetch = fetch } = {})
         try {
             const host = req.headers.host || '127.0.0.1';
             const url = new URL(req.url || '/', `http://${host}`);
-            if (url.pathname === '/api/official' || url.pathname.startsWith('/api/official/')) {
+            if (url.pathname === '/api/official' || url.pathname.startsWith('/api/official/') || url.pathname === '/api/game-proxy') {
                 const request = await toFetchRequest(req, url);
-                const response = await handleOfficialProxy(request, { upstreamFetch });
+                const response = await handleOfficialProxy(request, { upstreamFetch })
+                    ?? await handleGameProxy(request, { upstreamFetch, allowPrivateHosts: true });
                 const headers = {};
                 for (const [name, value] of response.headers) headers[name] = value;
                 res.writeHead(response.status, headers);
@@ -133,5 +135,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     server.listen(port, host, () => {
         console.log(`本地面板已启动: http://${host}:${port}/`);
         console.log(`官方服代理: http://${host}:${port}/api/official/* -> https://screeps.com/api/*`);
+        console.log(`自定义服代理: http://${host}:${port}/api/game-proxy?target=*`);
     });
 }
