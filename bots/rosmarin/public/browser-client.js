@@ -22,7 +22,7 @@ export async function decodePacket(value) {
 }
 
 const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, '0')).join('');
-const unavailable = '浏览器无法读取游戏接口，请检查服务器地址、证书和跨域设置。';
+const unavailable = '无法读取游戏服务器接口，请确认面板代理可用且服务器地址正确。';
 const officialUnavailable = '无法读取官方服接口，请确认通过已部署的面板域名打开。';
 
 export class BrowserClient extends EventTarget {
@@ -55,7 +55,9 @@ export class BrowserClient extends EventTarget {
     async request(session, route, data) {
         const headers = session.token ? { 'X-Token': session.token, 'X-Username': session.token } : {};
         if (data) headers['Content-Type'] = 'application/json';
-        const endpoint = session.official ? '/api/official/' + route : session.selection.server + '/api/' + route;
+        const endpoint = session.official
+            ? '/api/official/' + route
+            : '/api/game-proxy?target=' + encodeURIComponent(session.selection.server + '/api/' + route);
         let response;
         try {
             response = await fetch(endpoint, {
@@ -91,10 +93,8 @@ export class BrowserClient extends EventTarget {
             if (this.active !== session) throw new Error('连接已取消');
             await this.openSocket(session);
             if (this.active !== session) throw new Error('连接已取消');
-            if (!official) {
-                session.poll = setInterval(() => this.poll(session), 10000);
-                this.poll(session);
-            }
+            session.poll = setInterval(() => this.poll(session), 10000);
+            this.poll(session);
         } catch (error) {
             if (this.active === session) this.disconnect();
             throw error;
@@ -106,10 +106,11 @@ export class BrowserClient extends EventTarget {
         session.polling = true;
         try {
             const response = await this.request(session, 'user/memory?path=dashboard&shard=' + encodeURIComponent(session.selection.shard));
+            if (response.data == null || response.data === '' || response.data === 'undefined') return;
             const data = await decodePacket(response.data);
-            if (session === this.active) this.snapshot(session, data);
+            if (data != null && session === this.active) this.snapshot(session, data);
         } catch {
-            if (session === this.active) this.emit('notice', { message: '读取快照失败，请检查 Memory 权限、跨域设置和 Bot 版本。' });
+            if (session === this.active) this.emit('notice', { message: '读取快照失败，请检查 Memory 权限、面板代理和 Bot 版本。' });
         } finally { session.polling = false; }
     }
 
@@ -144,7 +145,7 @@ export class BrowserClient extends EventTarget {
                 socket.close();
                 reject(new Error(message));
             };
-            const timeout = setTimeout(() => fail('连接超时，请确认 Token 权限和 Shard。'), 25000);
+            const timeout = setTimeout(() => fail('连接超时，请确认 Token 权限和 Shard。'), 15000);
             const connected = () => {
                 if (ready) return;
                 clearTimeout(timeout);
@@ -156,7 +157,7 @@ export class BrowserClient extends EventTarget {
             const subscribe = () => {
                 send('subscribe ' + channel('console'));
                 if (session.official) send('subscribe ' + channel(memoryPath));
-                else connected();
+                connected();
             };
             socket.onerror = () => {
                 if (stopped) return;

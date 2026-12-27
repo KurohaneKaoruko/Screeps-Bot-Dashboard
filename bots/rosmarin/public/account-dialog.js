@@ -59,8 +59,8 @@ export function openAccountDialog({ client, selection, showDialog, escape, icon,
             field.disabled = !!field.closest('[hidden]');
             field.required = !field.disabled && field.type !== 'checkbox';
         }
-        el('account-host').textContent = official ? '通过本站代理访问 screeps.com · 只读' : '仅向指定的游戏服务器发送凭据';
-        el('account-hint').textContent = official ? '使用支持 WebSocket 和 Memory 的 Token，将自动读取账号信息并建立只读连接。指令请复制到游戏控制台执行。' : '服务器须允许当前网页跨域访问 API 和 WebSocket。仅连接你信任的服务器。';
+        el('account-host').textContent = official ? '通过本站代理访问 screeps.com · 只读' : 'API 通过本站代理访问，WebSocket 直连所填服务器';
+        el('account-hint').textContent = official ? '使用支持 WebSocket 和 Memory 的 Token，将自动读取账号信息并建立只读连接。指令请复制到游戏控制台执行。' : '仅向指定的游戏服务器发送凭据，WebSocket 需可从当前浏览器访问。仅连接你信任的服务器。';
         error.textContent = '';
     }
     select.value = accounts.length ? String(Math.max(active, 0)) : 'new';

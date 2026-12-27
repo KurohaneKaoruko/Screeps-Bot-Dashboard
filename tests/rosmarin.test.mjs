@@ -132,7 +132,7 @@ test('官方请求通过同源代理并更新轮换后的 Token', async t => {
     };
     client.active = custom;
     await client.request(custom, 'user/memory?path=dashboard&shard=shard0');
-    assert.equal(fetched[1].url, 'https://game.example/api/user/memory?path=dashboard&shard=shard0');
+    assert.equal(fetched[1].url, '/api/game-proxy?target=' + encodeURIComponent('https://game.example/api/user/memory?path=dashboard&shard=shard0'));
     client.active = null;
 
     globalThis.fetch = async () => { throw new Error('network'); };
@@ -153,6 +153,12 @@ test('官方连接自动读取用户 ID 并订阅控制台与 Memory 流', async
             return new Response(JSON.stringify({ _id: '507f1f77bcf86cd799439011' }), {
                 status: 200,
                 headers: { 'Content-Type': 'application/json', 'X-Token': 'TOKEN2' },
+            });
+        }
+        if (String(url).startsWith('/api/official/user/memory?path=dashboard&shard=shard3')) {
+            return new Response(JSON.stringify({ data: JSON.stringify({ schema: 1 }) }), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
             });
         }
         throw new Error('unexpected fetch ' + url);
@@ -201,6 +207,7 @@ test('官方连接自动读取用户 ID 并订阅控制台与 Memory 流', async
     socket.onopen();
     assert.equal(socket.sent[0], JSON.stringify(['auth TOKEN2']));
     socket.onmessage({ data: 'a' + JSON.stringify(['auth ok TOKEN3']) });
+    await connecting;
     for (let i = 0; i < 20 && socket.sent.length < 3; i++) await new Promise(setImmediate);
     assert.equal(client.active.token, 'TOKEN3');
     assert.deepEqual(socket.sent.slice(1), [
@@ -215,7 +222,6 @@ test('官方连接自动读取用户 ID 并订阅控制台与 Memory 流', async
     socket.onmessage({
         data: 'a' + JSON.stringify([['user:507f1f77bcf86cd799439011/memory/shard3/dashboardStream', JSON.stringify(snapshot)]]),
     });
-    await connecting;
     for (let i = 0; i < 20 && !snapshots.length; i++) await new Promise(setImmediate);
     assert.equal(snapshots.length, 1);
     assert.equal(snapshots[0].tick, 42);
