@@ -76,7 +76,7 @@ test('连接存储按部署路径隔离并可轮换 Token', () => {
     assert.equal(win.localStorage.getItem(store.key), null);
 });
 
-test('gameRequest 对官方服走同源代理并轮换 Token，自定义服务器直连', async t => {
+test('gameRequest 对官方服与自定义服都走同源代理并轮换 Token', async t => {
     const previousFetch = globalThis.fetch;
     const calls = [];
     let nextResponse = () => new Response(JSON.stringify({ _id: 'u1' }), {
@@ -121,7 +121,7 @@ test('gameRequest 对官方服走同源代理并轮换 Token，自定义服务�
     });
     const custom = { base: 'https://game.example', token: 'CUSTOM', abort: new AbortController() };
     assert.deepEqual(await gameRequest(custom, '/api/user/console', { expression: '1' }), { ok: true });
-    assert.equal(calls[2].url, 'https://game.example/api/user/console');
+    assert.equal(calls[2].url, '/api/game-proxy?target=' + encodeURIComponent('https://game.example/api/user/console'));
     assert.equal(calls[2].init.method, 'POST');
     assert.equal(calls[2].init.headers['X-Token'], 'CUSTOM');
 });
@@ -145,7 +145,7 @@ test('gameRequest 处理认证失败、异常响应与网络错误', async t => 
     globalThis.fetch = async () => { throw new TypeError('network'); };
     await assert.rejects(gameRequest(official, '/api/auth/me'), /无法读取官方服接口/);
     const custom = { base: 'https://game.example', token: 't', abort: new AbortController() };
-    await assert.rejects(gameRequest(custom, '/api/auth/me'), /无法直连游戏服/);
+    await assert.rejects(gameRequest(custom, '/api/auth/me'), /无法连接游戏服务器/);
 
     const aborted = new AbortController();
     aborted.abort();

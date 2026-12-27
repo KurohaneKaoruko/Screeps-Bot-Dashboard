@@ -49,10 +49,10 @@ export function browserConnections(el,c,refresh,toast){
   input.setCustomValidity(message);
   hint.classList.toggle("bad",!!message);
   hint.textContent=message || (!input.value.trim()
-   ? "官方服填写 https://screeps.com（通过本站代理访问 API），其它服务器需允许跨域访问并支持 WebSocket。"
+   ? "官方服填写 https://screeps.com，其它服务器填写完整地址；API 通过本站同源代理访问，WebSocket 直连。"
    : base===officialServer
     ? "官方服务器通过本站同源代理访问 API，WebSocket 直连。请使用 Screeps Token 或账号密码登录。"
-    : input.value.startsWith("http:") ? "HTTP 会明文传输登录信息，请优先使用 HTTPS。" : "游戏服需允许本页面跨域访问 API 和 WebSocket。");
+    : input.value.startsWith("http:") ? "HTTP 会明文传输登录信息，请优先使用 HTTPS。" : "游戏 API 通过本站同源代理访问，WebSocket 将直连该服务器。");
   return !message;
  }
  fields.namedItem("base").addEventListener("input",checkServer);

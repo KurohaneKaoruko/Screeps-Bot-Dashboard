@@ -9,13 +9,13 @@ const randomId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b=>b
 const socketOptions = { connect: url=>new WebSocket(url), decode:browserFrames, randomId, terminate:ws=>ws.close() };
 const invalidLogin = () => Object.assign(Error("登录未通过或令牌已失效，请重新输入登录信息。"), {status:401});
 
-// 所有请求只发往用户选择的游戏端点。禁止携带网页 Cookie、跟随跳转或透传远端错误正文。
+// 请求只发往用户选择的游戏端点（自定义服经本站同源代理）。禁止携带网页 Cookie、跟随跳转或透传远端错误正文。
 export async function gameRequest(target, path, body, signin=false) {
  const token=target.token;
  const headers=signin ? {} : {"X-Token":token,"X-Username":token};
  if(body) headers["Content-Type"]="application/json";
  const official=target.base===officialServer;
- const url=official ? "/api/official/"+path.replace(/^\/api\//,"") : target.base+path;
+ const url=official ? "/api/official/"+path.replace(/^\/api\//,"") : "/api/game-proxy?target="+encodeURIComponent(target.base+path);
  let response;
  try {
   response=await fetch(url,{
@@ -26,7 +26,7 @@ export async function gameRequest(target, path, body, signin=false) {
  }catch(e){
   if(target.abort.signal.aborted) throw Error("连接已更换");
   if(e.name==="TimeoutError")throw Error("游戏服务器响应超时，请核对地址");
-  throw Error(official ? "无法读取官方服接口，请确认通过已部署的面板域名访问。" : "无法直连游戏服。请检查地址、HTTPS 证书与跨域许可（CORS）。");
+  throw Error(official ? "无法读取官方服接口，请确认通过已部署的面板域名访问。" : "无法连接游戏服务器或面板代理，请检查服务器地址与网络。");
  }
  const data=await response.json().catch(()=>null);
  if([401,403].includes(response.status) || /not authorized|unauthorized/i.test(data?.error??"")) throw invalidLogin();
