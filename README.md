@@ -1,11 +1,11 @@
 # Screeps Bot Dashboard
 
-将多个 Screeps Bot 面板合并为一个可切换的静态站点，并部署到 Cloudflare Workers Static Assets。当前包含：
+将多个 Screeps Bot 面板合并为一个可切换的静态站点，并通过 Cloudflare 的 Git 集成自动构建部署。当前包含：
 
 - **Rosmarin**：`/rosmarin/`，指挥中心、指令目录与实时控制台。
 - **Nexus**：`/nexus/`，房间管理、世界地图、市场与实时控制台。
 - **统一外壳**：`/`，顶部切换 Bot，按需加载并保留各面板连接。
-- **官方服代理**：`/api/official/*`，由 Cloudflare Worker 与本地开发服务共用。
+- **官方服代理**：`/api/official/*`，由 Cloudflare Worker / Pages Functions 与本地开发服务共用。
 
 两套面板各自保留独立的页面资源、业务协议与存储键（`rosmarin.accounts.v1:` / `nexus.dashboard.v1:`，均按页面路径隔离）。页面凭据只保存在当前浏览器，仓库不依赖 `.secret.json` 或旧的服务端登录网关。
 
@@ -17,11 +17,11 @@ bots/rosmarin/         Rosmarin 面板源码与预构建命令目录快照
 bots/nexus/            Nexus 面板源码
 shared/official-proxy.js  官方服同源代理（Worker 与本地服务共用）
 worker/index.js        Cloudflare Worker 入口
+functions/api/official/[[path]].js  Cloudflare Pages Functions 入口（复用同一代理）
 scripts/build.mjs      构建全部页面到 dist/
 scripts/dev-server.mjs 本地静态预览 + 官方代理
 tests/                 构建、代理、外壳与两套客户端的测试
 wrangler.jsonc         Workers Static Assets 配置
-.github/workflows/     Cloudflare 部署工作流
 ```
 
 ## 本地开发
@@ -38,22 +38,30 @@ npm run dev       # 构建并启动本地服务（默认 http://127.0.0.1:8787�
 
 ## 部署到 Cloudflare
 
-`wrangler.jsonc` 使用 Workers Static Assets：`worker/index.js` 处理 `/api/official/*`，其余请求交给 `./dist` 静态资源绑定。
+部署使用 Cloudflare 控制台的 Git 集成：首次在控制台连接本 GitHub 仓库并手动创建/部署一次，之后每次推送到 `main` 会由 Cloudflare 自动构建并部署，不需要 GitHub Actions 或自备 API Token。
 
-### GitHub Actions
+### Workers（推荐，Worker + 静态资源一起部署）
 
-推送到 `main` 或手动触发 `.github/workflows/deploy.yml` 即可测试、构建并部署。需要在仓库 Secrets 中配置：
+1. 在 Cloudflare Dashboard → Workers & Pages 创建 Worker 并连接此仓库。
+2. 设置生产分支 `main`、根目录 `/`、构建命令 `npm run build`、部署命令 `npx wrangler deploy`。
+3. `wrangler.jsonc` 已声明 `worker/index.js` 处理 `/api/official/*`，并把 `./dist` 绑定为静态资源 `ASSETS`。
+4. 首次手动部署完成后，后续提交自动生效；自定义域名在 Worker 的 Settings → Domains & Routes 中绑定。
 
-- `CLOUDFLARE_API_TOKEN`：具有 Workers 部署权限的 API Token。
-- `CLOUDFLARE_ACCOUNT_ID`：Cloudflare 账号 ID。
+### Pages（如果项目类型是 Pages）
 
-### 本地部署
+- 构建命令：`npm run build`
+- 构建输出目录：`dist`
+- 根目录：`/`
+- 仓库内的 `functions/api/official/[[path]].js` 会自动承接 `/api/official/*`，无需额外配置。
+
+### 本地手动部署（可选）
 
 ```bash
+npx wrangler login
 npm run deploy    # 构建后执行 wrangler deploy
 ```
 
-首次部署前可先在 Cloudflare 控制台创建或确认对应 Worker 名称；自定义域名在 Worker 的 Settings → Domains & Routes 中绑定。绑定域名后通过该域名打开页面，官方服请求会自动走同源 `/api/official/*` 代理，WebSocket 仍直连 `wss://screeps.com`。
+绑定域名后通过该域名打开页面，官方服请求会自动走同源 `/api/official/*` 代理，WebSocket 仍直连 `wss://screeps.com`。
 
 ## 官方服代理
 
