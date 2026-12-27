@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-runtime="static">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#101113">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http: https: ws: wss:; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <title>Rosmarin · 指挥中心</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./mobile.css">
+</head>
+<body>
+    <aside id="sidebar" class="sidebar"></aside>
+    <button id="nav-backdrop" class="nav-backdrop" aria-label="关闭导航菜单" hidden></button>
+    <div class="shell">
+        <header id="topbar" class="topbar"></header>
+        <main id="main" tabindex="-1"><div class="loading">正在载入指挥中心…</div></main>
+        <footer id="footer" class="footer"></footer>
+    </div>
+    <div id="overlay" class="overlay" hidden></div>
+    <dialog id="dialog"></dialog>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

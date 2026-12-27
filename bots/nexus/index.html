@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN" data-access="browser">
+	<head>
+		<meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' https: wss: http: ws:" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#111315" />
+		<title>Nexus · Command Center</title>
+		<link rel="icon" href="./favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48" />
+		<link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" />
+		<link rel="stylesheet" href="./styles.css" />
+		<link rel="stylesheet" href="./world.css" />
+	</head>
+	<body class="no-snapshot">
+		<div class="app-shell">
+			<aside class="sidebar" id="sidebar">
+				<a class="brand" href="#/overview" aria-label="Nexus overview">
+					<span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+					<span class="brand-copy"><strong>NEXUS</strong><small>COMMAND CENTER</small></span>
+				</a>
+				<div class="sidebar-rule"></div>
+				<div class="side-label">WORKSPACE</div>
+				<nav class="side-nav" aria-label="主导航"></nav>
+				<div class="sidebar-bottom">
+					<div class="side-label">CONNECTION</div>
+					<a class="connection-card" href="#/settings" aria-label="管理游戏连接">
+						<span class="connection-dot" id="connection-dot"></span>
+						<div>
+							<strong id="connection-name">连接中</strong
+							><small id="connection-sub">等待游戏数据</small>
+						</div>
+					</a>
+					<div class="sidebar-footer">
+						<span class="live-pulse"></span> NEXUS BOT <span class="footer-version">LIVE</span>
+					</div>
+				</div>
+			</aside>
+
+			<main class="main-content">
+				<header class="topbar">
+					<button
+						id="menu"
+						class="icon-button"
+						aria-label="菜单"
+						aria-expanded="false"
+						aria-controls="sidebar"
+					>
+						☰
+					</button>
+					<div class="breadcrumb">
+						<span>NEXUS</span><span class="crumb-slash">/</span
+						><strong id="breadcrumb-page">总览</strong>
+					</div>
+					<div class="topbar-right">
+						<div class="tick-display">
+							<span class="tick-label">GAME TICK</span><strong id="game-tick">—</strong>
+						</div>
+						<div class="shard-pill">
+							<span class="shard-dot"></span><span id="shard-name">shard —</span>
+						</div>
+						<button class="icon-button" id="refresh-button" title="刷新数据" aria-label="刷新数据">
+							↻
+						</button>
+					</div>
+				</header>
+
+				<div class="page-wrap" tabindex="0" role="region" aria-labelledby="breadcrumb-page">
+					<div id="notice" role="status"></div>
+					<section class="page active" id="page-overview">
+						<div class="page-heading">
+							<div>
+								<div class="eyebrow"><span class="eyebrow-line"></span> WORLD MONITORING</div>
+								<h1>文明运行总览</h1>
+								<p class="page-subtitle">能源储备、单位编制与房间进度。</p>
+							</div>
+							<div class="heading-right">
+								<span class="posture-pill" id="posture-pill"><i></i><span>DEVELOP</span></span
+								><span class="updated-at" id="updated-at">同步中…</span>
+							</div>
+						</div>
+						<div class="metric-grid" id="metric-grid"></div>
+						<div class="overview-grid">
+							<article class="panel chart-panel energy-chart-panel">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">ECONOMY · RECENT WINDOW</div>
+										<h2>能源储备</h2>
+									</div>
+									<span class="panel-live"><i></i> LIVE</span>
+								</div>
+								<div class="chart-summary">
+									<strong id="energy-total">—</strong
+									><span id="energy-change" class="change-pill">—</span>
+								</div>
+								<div class="chart-wrap">
+									<canvas id="energy-chart" aria-label="能源储备趋势"></canvas>
+								</div>
+								<div class="chart-axis"><span>48 个采样点</span><span>当前</span></div>
+							</article>
+							<article class="panel chart-panel role-panel">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">WORKFORCE</div>
+										<h2>单位编制</h2>
+									</div>
+									<span class="subtle-count" id="unit-total-label">— UNITS</span>
+								</div>
+								<div class="role-chart-wrap">
+									<canvas id="role-chart" aria-label="单位构成"></canvas>
+									<div class="role-chart-center">
+										<strong id="role-total">—</strong><span>UNITS</span>
+									</div>
+								</div>
+								<div class="role-legend" id="role-legend"></div>
+							</article>
+						</div>
+						<div class="section-heading">
+							<div>
+								<div class="panel-kicker">YOUR EMPIRE</div>
+								<h2>房间状态</h2>
+							</div>
+							<button class="text-button" data-go="rooms">查看全部房间 <span>→</span></button>
+						</div>
+						<div class="room-grid" id="overview-rooms"></div>
+						<div class="overview-bottom-grid">
+							<article class="panel task-panel">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">TASK BOARD</div>
+										<h2>任务流</h2>
+									</div>
+									<span class="panel-icon">≋</span>
+								</div>
+								<div class="task-bars" id="task-bars"></div>
+							</article>
+							<article class="panel remote-panel">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">REMOTE COLONIES</div>
+										<h2>外矿网络</h2>
+									</div>
+									<button class="mini-button" data-go="remote">管理 <span>→</span></button>
+								</div>
+								<div id="remote-summary" class="remote-summary"></div>
+							</article>
+						</div>
+					</section>
+
+					<section class="page" id="page-rooms">
+						<div class="page-heading">
+							<div>
+								<div class="eyebrow"><span class="eyebrow-line"></span> ROOM MANAGEMENT</div>
+								<h1>房间管理</h1>
+								<p class="page-subtitle">
+									从任意己方房间进入世界地图，查看周边房间、单位任务和建筑布局。
+								</p>
+							</div>
+							<div class="tools">
+								<a id="open-world" class="secondary-button" hidden>世界地图 ↗</a
+								><button class="primary-button" data-command="room.start">
+									<span>＋</span> 启动托管
+								</button>
+							</div>
+						</div>
+						<div id="room-actions" class="tools"></div>
+						<div class="filter-row">
+							<div class="search-box">
+								<span>⌕</span
+								><input id="room-search" type="search" placeholder="搜索房间…" autocomplete="off" />
+							</div>
+							<div class="filter-chips" id="room-filters">
+								<button class="filter-chip active" data-filter="all">全部</button
+								><button class="filter-chip" data-filter="active">运行中</button
+								><button class="filter-chip" data-filter="stop">已暂停</button>
+							</div>
+							<span class="table-count" id="room-count">— ROOMS</span>
+						</div>
+						<div class="panel room-table-panel">
+							<div class="table-scroll">
+								<table class="room-table">
+									<thead>
+										<tr>
+											<th>房间</th>
+											<th>模式</th>
+											<th>RCL 进度</th>
+											<th>储备能量</th>
+											<th>单位</th>
+											<th>工地</th>
+											<th>降级剩余</th>
+											<th></th>
+										</tr>
+									</thead>
+									<tbody id="room-table-body"></tbody>
+								</table>
+							</div>
+							<div class="empty-state hidden" id="room-empty">没有匹配的房间</div>
+						</div>
+						<div class="panel room-progress-panel">
+							<div class="panel-heading">
+								<div>
+									<div class="panel-kicker">UPGRADE PROGRESS</div>
+									<h2>控制器进度对比</h2>
+								</div>
+								<span class="subtle-count">RCL 1 — 8</span>
+							</div>
+							<div id="room-progress-bars" class="room-progress-bars"></div>
+						</div>
+					</section>
+
+					<section class="page" id="page-economy">
+						<div class="page-heading">
+							<div>
+								<div class="eyebrow"><span class="eyebrow-line"></span> RESOURCE INTELLIGENCE</div>
+								<h1>资源与物流</h1>
+								<p class="page-subtitle">追踪能源产出、物流利用率与供应链瓶颈。</p>
+							</div>
+							<span class="posture-pill"><i></i><span>BOT ECONOMY MODEL</span></span>
+						</div>
+						<div class="metric-grid compact-grid" id="economy-metrics"></div>
+						<div class="economy-grid">
+							<article class="panel chart-panel wide-chart">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">ENERGY FLOW · RECENT SAMPLES</div>
+										<h2>能源储备趋势</h2>
+									</div>
+									<span class="legend-dot-label"><i></i> 总储备</span>
+								</div>
+								<div class="large-chart-wrap"><canvas id="energy-chart-large"></canvas></div>
+								<div class="chart-axis"><span>更早</span><span>当前</span></div>
+							</article>
+							<article class="panel">
+								<div class="panel-heading">
+									<div>
+										<div class="panel-kicker">ROOM RESERVES</div>
+										<h2>各房能源</h2>
+									</div>
+								</div>
+								<div class="reserve-list" id="reserve-list"></div>
+							</article>
+						</div>
+						<div id="logistics"></div>
+					</section>
+					<section class="page" id="page-detail"></section>
+					<section class="page" id="page-other">
+						<div class="page-heading">
+							<div>
+								<div class="eyebrow">
+									<span class="eyebrow-line"></span><span id="kicker"></span>
+								</div>
+								<h1 id="page-title"></h1>
+								<p class="page-subtitle" id="subtitle"></p>
+							</div>
+							<a class="link" id="more-commands"></a>
+						</div>
+						<div id="workspace"></div>
+					</section>
+				</div>
+				<footer class="page-footer">
+					<span>NEXUS BOT · WORLD TELEMETRY</span><span id="footer-sync">SNAPSHOT · —</span>
+				</footer>
+			</main>
+		</div>
+		<div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+		<dialog class="confirm-dialog" id="command-dialog"></dialog>
+		<datalist id="unit-options">
+			<option value="harvester"></option>
+			<option value="carrier"></option>
+			<option value="transporter"></option>
+			<option value="manager"></option>
+			<option value="upgrader"></option>
+			<option value="worker"></option>
+			<option value="miner"></option>
+			<option value="universal"></option>
+			<option value="rush-courier"></option>
+			<option value="scout"></option>
+			<option value="hauler"></option>
+			<option value="tug"></option>
+			<option value="paver"></option>
+			<option value="spawnFiller"></option>
+			<option value="hubFiller"></option>
+			<option value="logistic"></option>
+			<option value="cleaner"></option>
+			<option value="dismantle"></option>
+			<option value="claimer"></option>
+			<option value="attack-claimer"></option>
+			<option value="aio"></option>
+			<option value="team-attack"></option>
+			<option value="team-dismantle"></option>
+			<option value="team-heal"></option>
+			<option value="team-ranged"></option>
+			<option value="defend-2heal"></option>
+			<option value="reserver"></option>
+			<option value="remoteMiner"></option>
+			<option value="out-build"></option>
+			<option value="out-defend"></option>
+			<option value="out-2attack"></option>
+			<option value="out-2heal"></option>
+			<option value="out-invader"></option>
+			<option value="out-attack"></option>
+			<option value="out-ranged"></option>
+			<option value="out-mineral"></option>
+			<option value="deposit-harvest"></option>
+			<option value="deposit-transfer"></option>
+			<option value="deposit-attack"></option>
+			<option value="deposit-heal"></option>
+			<option value="deposit-ranged"></option>
+			<option value="power-attack"></option>
+			<option value="power-heal"></option>
+			<option value="pc-heal"></option>
+			<option value="power-carry"></option>
+			<option value="power-ranged"></option>
+			<option value="defender"></option>
+			<option value="out-repair"></option>
+		</datalist>
+		<script type="module" src="./app.js"></script>
+	</body>
+</html>

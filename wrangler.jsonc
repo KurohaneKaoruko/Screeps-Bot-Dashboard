@@ -1,0 +1,13 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "screeps-bot-dashboard",
+    "compatibility_date": "2026-01-01",
+    "main": "worker/index.js",
+    "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "none"
+    }
+    // 自定义域名或路由可在 Cloudflare 控制台的 Workers 设置中绑定。
+}

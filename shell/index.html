@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="theme-color" content="#0e1013">
+    <title>Screeps Bot Dashboard</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <div class="brand-copy"><strong>SCREEPS</strong><small>BOT DASHBOARD</small></div>
+        </div>
+        <nav class="bot-switch" id="bot-switch" aria-label="切换 Bot 面板"></nav>
+        <div class="topbar-meta" id="active-meta" aria-live="polite"></div>
+    </header>
+    <main class="stage">
+        <div class="frames" id="frames"></div>
+    </main>
+    <noscript>此页面需要启用 JavaScript。</noscript>
+    <script type="module" src="./app.js"></script>
+</body>
+</html>

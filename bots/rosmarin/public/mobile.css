@@ -1,0 +1,187 @@
+/* 移动端增强独立维护，不改变桌面的紧凑布局。 */
+:root {
+    --viewport-height: 100dvh;
+    --viewport-top: 0px;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+.nav-backdrop { display: none; }
+.drawer-head, .drawer-foot, .dialog-head, .dialog-foot { flex-shrink: 0; }
+.drawer-body, .dialog-body, .palette-results { min-height: 0; overscroll-behavior: contain; }
+.drawer-head > div, .dialog-head h2 { min-width: 0; overflow-wrap: anywhere; }
+.table-wrap { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.table-scroll-hint { display: none; }
+.copy-fallback { width: 100%; min-height: 140px; }
+
+@media (max-width: 900px), (pointer: coarse) {
+    select.control, select.field-control, input[list].field-control {
+        min-width: 0;
+        min-height: 44px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 246px;
+        transform: translateX(-100%);
+        transition: transform .2s;
+        z-index: 100;
+        inset: 0 auto auto 0;
+        height: 100vh;
+        height: var(--viewport-height);
+        padding-top: max(27px, env(safe-area-inset-top));
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+    .sidebar.open { transform: translateX(0); box-shadow: 10px 0 50px #0008; }
+    .shell { margin-left: 0; min-width: 0; }
+    .nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: #0009;
+        border: 0;
+        z-index: 99;
+        backdrop-filter: blur(3px);
+    }
+    .mobile-menu { display: inline-flex; }
+    .mobile-close { display: inline-flex; top: max(12px, env(safe-area-inset-top)); }
+    .nav-item, .workspace { min-height: 44px; }
+    .topbar {
+        height: calc(58px + env(safe-area-inset-top));
+        padding-top: env(safe-area-inset-top);
+        padding-left: max(12px, env(safe-area-inset-left));
+        padding-right: max(12px, env(safe-area-inset-right));
+    }
+    .header-right { gap: 8px; }
+    .header-divider { display: none; }
+    .top-avatar { display: none; }
+    .breadcrumb { min-width: 0; gap: 7px; }
+    .breadcrumb .home-crumb { display: none; }
+    .search-trigger { min-width: 40px; min-height: 44px; justify-content: center; }
+    .icon-btn { min-width: 40px; min-height: 40px; }
+    .topbar .icon-btn, .drawer-head .icon-btn, .dialog-head .icon-btn, .palette-search .icon-btn { min-width: 44px; min-height: 44px; }
+    .header-right .shard-tag { min-width: 0; font-size: 10px; }
+    .btn, .btn.small { min-height: 44px; }
+    input.field-control, textarea.control, input.control, .input-search input,
+    .console-input textarea, .palette-search input {
+        font-size: 16px;
+        min-width: 0;
+    }
+    .field-control, input.control { min-height: 44px; max-width: 100%; }
+    .input-search { min-height: 44px; }
+    .command-groups button, .check-chip, .tab-pills button { min-height: 40px; }
+    .check-chip { padding: 8px 10px; }
+    .check-chip input { width: 18px; height: 18px; }
+    .switch { width: 48px; height: 32px; padding: 7px; }
+    .switch::after { width: 18px; height: 18px; }
+    .footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    .drawer {
+        inset: var(--viewport-top) 0 auto auto;
+        width: min(560px, 100%);
+        height: 100vh;
+        height: var(--viewport-height);
+        max-height: var(--viewport-height);
+    }
+    .drawer-head { padding-top: max(16px, env(safe-area-inset-top)); }
+    .drawer-body { overflow-x: hidden; overflow-y: auto; }
+    .drawer-foot {
+        flex-wrap: wrap;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+        padding-left: max(20px, env(safe-area-inset-left));
+        padding-right: max(20px, env(safe-area-inset-right));
+    }
+    .drawer-foot > .toolbar-left { flex: 1 1 100%; }
+    .drawer-foot > .toolbar-left > .btn { flex: 1; }
+    .drawer-foot > .hint { flex-basis: 100%; }
+    .drawer-foot > .hint { overflow-wrap: anywhere; }
+    dialog[open] {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: calc(var(--viewport-top) + max(12px, env(safe-area-inset-top)));
+        bottom: auto;
+        left: 0;
+        right: 0;
+        max-height: calc(var(--viewport-height) - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+        margin: 0 auto;
+    }
+    .dialog-body { overflow: auto; }
+    .dialog-foot { flex-wrap: wrap; padding-bottom: max(15px, env(safe-area-inset-bottom)); }
+    .dialog-foot .btn { flex: 1; }
+    .palette-results { max-height: none; overflow: auto; }
+    .palette-item { min-height: 50px; }
+    .palette-item > span { min-width: 0; overflow-wrap: anywhere; }
+    .palette-item small { flex-shrink: 0; }
+    .toasts { bottom: max(16px, env(safe-area-inset-bottom)); pointer-events: none; }
+    main { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+}
+
+@media (max-width: 600px) {
+    .page-heading { flex-direction: column; align-items: stretch; }
+    .page-heading p { max-width: none; }
+    .page-actions { max-width: none; justify-content: flex-start; }
+    .panel-head, .panel-foot, .room-card-head { flex-wrap: wrap; }
+    .panel-head > div { min-width: 0; }
+    .panel-head .panel-title, .panel-subtitle { overflow-wrap: anywhere; }
+    .panel-body, .toolbar-left { min-width: 0; }
+    .form-inline, .chart-legend, .console-toolbar, .room-card-bottom { flex-wrap: wrap; }
+    .console-toolbar > .mono { flex: 1 1 calc(100% - 25px); min-width: 0; overflow-wrap: anywhere; }
+    .console-toolbar select { margin-left: 0; }
+    .console-panel { height: min(550px, 70vh); height: min(550px, 70dvh); min-height: 300px; }
+    .console-input { gap: 8px; }
+    .console-input textarea { min-width: 0; }
+    .console-input button { font-size: 11px; padding: 8px; }
+    .setting-row { align-items: flex-start; padding: 16px; }
+    .setting-row > div { min-width: 0; overflow-wrap: anywhere; }
+    .setting-row > .btn { flex-shrink: 0; }
+    .info-pair { gap: 12px; }
+    .info-pair > span:last-child { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-field label { flex-wrap: wrap; }
+    .form-field label small.mono { overflow-wrap: anywhere; }
+    .drawer { width: 100%; }
+    .drawer-foot .btn { white-space: normal; }
+    .drawer-section .form-grid { grid-template-columns: 1fr 1fr; }
+    .table-scroll-hint {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 16px 8px;
+        font-size: 10px;
+        color: var(--dim);
+    }
+    .table-wrap { scrollbar-width: thin; }
+    .notice-bar { flex-wrap: wrap; }
+    .notice-bar .notice-text { flex: 1 1 220px; }
+    .notice-bar > .btn { margin-left: auto; }
+    .metric-number { font-size: clamp(22px, 6.2vw, 27px); }
+    .metric-number small { display: block; font-size: 10px; margin: 4px 0 0; }
+    .metric-mini { width: 48px; }
+    .metric-bottom { flex-wrap: wrap; }
+    .room-card-data { gap: 8px; }
+    .room-card-data strong { font-size: 12px; overflow-wrap: anywhere; }
+    .footer { flex-wrap: wrap; gap: 6px 12px; }
+    .preset-row { flex-wrap: wrap; }
+    .preset-row select { flex-basis: 100%; }
+    .room-card-actions { flex-wrap: wrap; }
+    .quick-action { min-width: 0; }
+    .quick-action small { overflow-wrap: anywhere; }
+    .scope-line { overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+    .template-grid { grid-template-columns: 1fr; }
+    .drawer-head, .drawer-body { padding-left: 16px; padding-right: 16px; }
+    .dialog-head, .dialog-body, .dialog-foot { padding-left: 16px; padding-right: 16px; }
+    .header-right { gap: 0; }
+    .metric { padding: 13px 11px; }
+    .palette-item { align-items: flex-start; }
+    .palette-item small { max-width: 80px; text-align: right; }
+}
+
+@media (max-width: 900px) {
+    .account-dialog[open] { max-height: calc(var(--viewport-height) - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); }
+    .account-dialog .field-control { font-size: 16px; }
+    .account-selector button { min-width: 44px; min-height: 44px; }
+}
